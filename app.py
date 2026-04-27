@@ -618,11 +618,27 @@ if predict_button:
     ''', unsafe_allow_html=True)
     
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
         confidence = probabilities[prediction] * 100
+
+        if confidence >= 70:
+            confidence_level = "High"
+            confidence_color = "#10b981"
+        elif confidence >= 55:
+            confidence_level = "Moderate"
+            confidence_color = "#f59e0b"
+        else:
+            confidence_level = "Low"
+            confidence_color = "#ef4444"
+
+        sorted_probs = sorted(probabilities.items(), key=lambda x: x[1], reverse=True)
+        top_class, top_prob = sorted_probs[0]
+        second_class, second_prob = sorted_probs[1]
+        margin = (top_prob - second_prob) * 100
+
         card_target_icon = icon_html("target", size=18, color="#94a3b8", style="vertical-align:middle; margin-right:6px;")
-        
+
         st.markdown(f'''
             <div class="card">
                 <div class="card-header">
@@ -632,37 +648,35 @@ if predict_button:
                 <div class="metric-value" style="color: {'#10b981' if prediction == 'High' else '#f59e0b' if prediction == 'Medium' else '#ef4444'};">
                     {prediction}
                 </div>
-                <div class="metric-delta" style="color: #10b981; margin-top: 0.5rem;">
-                    {confidence:.1f}% confidence
+                <div class="metric-delta" style="color: {confidence_color}; margin-top: 0.5rem;">
+                    {confidence:.1f}% confidence ({confidence_level})
                 </div>
             </div>
         ''', unsafe_allow_html=True)
-        
-        if prediction == "High":
-            check_icon = icon_html("check-circle", size=18, color="#10b981", style="vertical-align:middle; flex-shrink:0;")
-            st.markdown(f'''
-                <div class="alert alert-success">
-                    {check_icon}
-                    <span>This student is predicted to perform well!</span>
-                </div>
-            ''', unsafe_allow_html=True)
-        elif prediction == "Medium":
-            info_icon = icon_html("info", size=18, color="#3b82f6", style="vertical-align:middle; flex-shrink:0;")
-            st.markdown(f'''
-                <div class="alert alert-info">
-                    {info_icon}
-                    <span>This student is predicted to have moderate performance.</span>
-                </div>
-            ''', unsafe_allow_html=True)
-        else:
+
+        if margin < 5:
             warn_icon = icon_html("alert-triangle", size=18, color="#f59e0b", style="vertical-align:middle; flex-shrink:0;")
             st.markdown(f'''
                 <div class="alert alert-warning">
                     {warn_icon}
-                    <span>This student may need additional support.</span>
+                    <span>Uncertain: Model predicts {prediction}, but {second_class} is nearly as likely (difference: {margin:.1f}%).</span>
                 </div>
             ''', unsafe_allow_html=True)
-    
+        elif confidence >= 70:
+            if prediction == "High":
+                check_icon = icon_html("check-circle", size=18, color="#10b981", style="vertical-align:middle; flex-shrink:0;")
+                st.markdown(f'''<div class="alert alert-success">{check_icon}<span>This student is predicted to perform well!</span></div>''', unsafe_allow_html=True)
+            elif prediction == "Medium":
+                info_icon = icon_html("info", size=18, color="#3b82f6", style="vertical-align:middle; flex-shrink:0;")
+                st.markdown(f'''<div class="alert alert-info">{info_icon}<span>This student is predicted to have moderate performance.</span></div>''', unsafe_allow_html=True)
+            else:
+                warn_icon = icon_html("alert-triangle", size=18, color="#f59e0b", style="vertical-align:middle; flex-shrink:0;")
+                st.markdown(f'''<div class="alert alert-warning">{warn_icon}<span>This student may need additional support.</span></div>''', unsafe_allow_html=True)
+        else:
+            info_icon = icon_html("info", size=18, color="#3b82f6", style="vertical-align:middle; flex-shrink:0;")
+            st.markdown(f'''<div class="alert alert-info">{info_icon}<span>Moderate confidence: {prediction} is most likely, but other outcomes are possible.</span></div>''', unsafe_allow_html=True)
+
+       
     with col2:
         # Confidence gauge
         fig_gauge = go.Figure(go.Indicator(
@@ -813,16 +827,7 @@ if predict_button:
             st.markdown(f"**Study hours/week:** {study_hours}")
             st.markdown(f"**Gender:** {gender}")
 
-else:
-    info_icon = icon_html("info", size=18, color="#3b82f6", style="vertical-align:middle; flex-shrink:0;")
-    st.markdown(f'''
-        <div class="alert alert-info">
-            {info_icon}
-            <span>
-                <strong>Get Started:</strong> Enter student information in the sidebar and click "Predict Performance"
-            </span>
-        </div>
-    ''', unsafe_allow_html=True)
+        
 
 # ============================================================================
 # MODEL PERFORMANCE DASHBOARD
