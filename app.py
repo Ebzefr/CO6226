@@ -11,9 +11,7 @@ import os
 from naive_bayes import NaiveBayesClassifier
 from evaluation_metrics import calculate_confusion_matrix, calculate_metrics_per_class
 
-# ============================================================================
-# PAGE CONFIGURATION
-# ============================================================================
+
 
 st.set_page_config(
     page_title="Student Performance Predictor",
@@ -22,9 +20,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ============================================================================
-# INLINE SVG ICON HELPERS
-# ============================================================================
 
 def icon(name, size=20, color="currentColor", stroke_width=2):
     """
@@ -57,9 +52,7 @@ def icon_html(name, size=20, color="#f1f5f9", stroke_width=2, style="vertical-al
     return svg.replace("<svg ", f'<svg style="{style}" ', 1)
 
 
-# ============================================================================
-# SHADCN-INSPIRED CUSTOM CSS
-# ============================================================================
+
 
 st.markdown("""
     <style>
@@ -453,9 +446,7 @@ def train_model(df):
         'y_test': y_test
     }
 
-# ============================================================================
-# PREDICTION HELPER FUNCTIONS
-# ============================================================================
+
 
 def get_prediction_probabilities(classifier, input_data):
     """Calculate prediction probabilities for visualization"""
@@ -522,7 +513,7 @@ st.markdown(f'''
             <div>{graduation_icon}</div>
             <div>
                 <h1 class="header-title">Student Performance Predictor</h1>
-                <p class="header-subtitle">Gaussian Naive Bayes Classifier &middot; 2,000 Student Records &middot; 94/100 Grade</p>
+                <p class="header-subtitle">Gaussian Naive Bayes Classifier &middot; 2,000 Student Records</p>
             </div>
         </div>
     </div>
